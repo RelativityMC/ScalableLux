@@ -1143,8 +1143,12 @@ public abstract class StarLightEngine {
                     continue;
                 }
             } else if ((queueValue & FLAG_WRITE_LEVEL) != 0L) {
-                // these are used to restore block sources after a propagation decrease
-                this.setLightLevel(posX, posY, posZ, propagatedLightLevel);
+                final int currentLevel = this.getLightLevel(posX, posY, posZ);
+                if (currentLevel < propagatedLightLevel) {
+                    this.setLightLevel(posX, posY, posZ, propagatedLightLevel);
+                } else if (currentLevel > propagatedLightLevel) {
+                    continue;
+                }
             }
 
             if ((queueValue & FLAG_HAS_SIDED_TRANSPARENT_BLOCKS) == 0L) {
@@ -1167,26 +1171,7 @@ public abstract class StarLightEngine {
                     if (blockState == null) {
                         continue;
                     }
-//                    final int opacityCached = ((ExtendedAbstractBlockState)blockState).getOpacityIfCached();
-//                    if (opacityCached != -1) {
-//                        final int targetLevel = propagatedLightLevel - Math.max(1, opacityCached);
-//                        if (targetLevel > currentLevel) {
-//                            currentNibble.set(localIndex, targetLevel);
-//                            this.postLightUpdate(offX, offY, offZ);
-//
-//                            if (targetLevel > 1) {
-//                                if (queueLength >= queue.length) {
-//                                    queue = this.resizeIncreaseQueue();
-//                                }
-//                                queue[queueLength++] =
-//                                        ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-//                                                | ((targetLevel & 0xFL) << (6 + 6 + 16))
-//                                                | (propagate.everythingButTheOppositeDirection << (6 + 6 + 16 + 4));
-//                                continue;
-//                            }
-//                        }
-//                        continue;
-//                    } else {
+                    if (true) {
                         this.mutablePos1.set(offX, offY, offZ);
                         long flags = 0;
                         if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
@@ -1218,7 +1203,7 @@ public abstract class StarLightEngine {
                                             | (flags);
                         }
                         continue;
-//                    }
+                    }
                 }
             } else {
                 // we actually need to worry about our state here
@@ -1249,26 +1234,7 @@ public abstract class StarLightEngine {
                     if (blockState == null) {
                         continue;
                     }
-//                    final int opacityCached = ((ExtendedAbstractBlockState)blockState).getOpacityIfCached();
-//                    if (opacityCached != -1) {
-//                        final int targetLevel = propagatedLightLevel - Math.max(1, opacityCached);
-//                        if (targetLevel > currentLevel) {
-//                            currentNibble.set(localIndex, targetLevel);
-//                            this.postLightUpdate(offX, offY, offZ);
-//
-//                            if (targetLevel > 1) {
-//                                if (queueLength >= queue.length) {
-//                                    queue = this.resizeIncreaseQueue();
-//                                }
-//                                queue[queueLength++] =
-//                                        ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-//                                                | ((targetLevel & 0xFL) << (6 + 6 + 16))
-//                                                | (propagate.everythingButTheOppositeDirection << (6 + 6 + 16 + 4));
-//                                continue;
-//                            }
-//                        }
-//                        continue;
-//                    } else {
+                    if (true) {
                         this.mutablePos1.set(offX, offY, offZ);
                         long flags = 0;
                         if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
@@ -1300,7 +1266,7 @@ public abstract class StarLightEngine {
                                             | (flags);
                         }
                         continue;
-//                    }
+                    }
                 }
             }
         }
@@ -1330,7 +1296,7 @@ public abstract class StarLightEngine {
             final int propagatedLightLevel = (int)((queueValue >>> (6 + 6 + 16)) & 0xF);
             final AxisDirection[] checkDirections = OLD_CHECK_DIRECTIONS[(int)((queueValue >>> (6 + 6 + 16 + 4)) & 63)];
 
-            if ((queueValue & FLAG_HAS_SIDED_TRANSPARENT_BLOCKS) == 0L) {
+            if (true) {
                 // we don't need to worry about our state here.
                 for (final AxisDirection propagate : checkDirections) {
                     final int offX = posX + propagate.x;
@@ -1352,58 +1318,10 @@ public abstract class StarLightEngine {
                     if (blockState == null) {
                         continue;
                     }
-//                    final int opacityCached = ((ExtendedAbstractBlockState)blockState).getOpacityIfCached();
-//                    if (opacityCached != -1) {
-//                        final int targetLevel = Math.max(0, propagatedLightLevel - Math.max(1, opacityCached));
-//                        if (lightLevel > targetLevel) {
-//                            // it looks like another source propagated here, so re-propagate it
-//                            if (increaseQueueLength >= increaseQueue.length) {
-//                                increaseQueue = this.resizeIncreaseQueue();
-//                            }
-//                            increaseQueue[increaseQueueLength++] =
-//                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-//                                            | ((lightLevel & 0xFL) << (6 + 6 + 16))
-//                                            | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
-//                                            | FLAG_RECHECK_LEVEL;
-//                            continue;
-//                        }
-//                        final int emittedLight = blockState.getLightEmission() & emittedMask;
-//                        if (emittedLight != 0) {
-//                            // re-propagate source
-//                            // note: do not set recheck level, or else the propagation will fail
-//                            if (increaseQueueLength >= increaseQueue.length) {
-//                                increaseQueue = this.resizeIncreaseQueue();
-//                            }
-//                            increaseQueue[increaseQueueLength++] =
-//                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-//                                            | ((emittedLight & 0xFL) << (6 + 6 + 16))
-//                                            | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
-//                                            | (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque() ? (FLAG_WRITE_LEVEL | FLAG_HAS_SIDED_TRANSPARENT_BLOCKS) : FLAG_WRITE_LEVEL);
-//                        }
-//
-//                        currentNibble.set(localIndex, 0);
-//                        this.postLightUpdate(offX, offY, offZ);
-//
-//                        if (targetLevel > 0) { // we actually need to propagate 0 just in case we find a neighbour...
-//                            if (queueLength >= queue.length) {
-//                                queue = this.resizeDecreaseQueue();
-//                            }
-//                            queue[queueLength++] =
-//                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-//                                            | ((targetLevel & 0xFL) << (6 + 6 + 16))
-//                                            | ((propagate.everythingButTheOppositeDirection) << (6 + 6 + 16 + 4));
-//                            continue;
-//                        }
-//                        continue;
-//                    } else {
+                    if (true) {
                         this.mutablePos1.set(offX, offY, offZ);
                         long flags = 0;
                         if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
-                            final VoxelShape cullingFace = blockState.getFaceOcclusionShape(propagate.getOpposite().nms);
-
-                            if (Shapes.faceShapeOccludes(Shapes.empty(), cullingFace)) {
-                                continue;
-                            }
                             flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
                         }
 
@@ -1449,136 +1367,7 @@ public abstract class StarLightEngine {
                                             | flags;
                         }
                         continue;
-//                    }
-                }
-            } else {
-                // we actually need to worry about our state here
-                final BlockState fromBlock = this.getBlockState(posX, posY, posZ);
-                this.mutablePos2.set(posX, posY, posZ);
-                for (final AxisDirection propagate : checkDirections) {
-                    final int offX = posX + propagate.x;
-                    final int offY = posY + propagate.y;
-                    final int offZ = posZ + propagate.z;
-
-                    final int sectionIndex = (offX >> 4) + 5 * (offZ >> 4) + (5 * 5) * (offY >> 4) + sectionOffset;
-                    final int localIndex = (offX & 15) | ((offZ & 15) << 4) | ((offY & 15) << 8);
-
-                    final VoxelShape fromShape = (((ExtendedAbstractBlockState)fromBlock).scalablelux$isConditionallyFullOpaque()) ? fromBlock.getFaceOcclusionShape(propagate.nms) : Shapes.empty();
-
-                    if (fromShape != Shapes.empty() && Shapes.faceShapeOccludes(Shapes.empty(), fromShape)) {
-                        continue;
                     }
-
-                    final SWMRNibbleArray currentNibble = this.nibbleCache[sectionIndex];
-                    final int lightLevel;
-
-                    if (currentNibble == null || (lightLevel = currentNibble.getUpdating(localIndex)) == 0) {
-                        // already at lowest (or unloaded), nothing we can do
-                        continue;
-                    }
-
-                    final BlockState blockState = this.getBlockState(sectionIndex, localIndex);
-                    if (blockState == null) {
-                        continue;
-                    }
-//                    final int opacityCached = ((ExtendedAbstractBlockState)blockState).getOpacityIfCached();
-//                    if (opacityCached != -1) {
-//                        final int targetLevel = Math.max(0, propagatedLightLevel - Math.max(1, opacityCached));
-//                        if (lightLevel > targetLevel) {
-//                            // it looks like another source propagated here, so re-propagate it
-//                            if (increaseQueueLength >= increaseQueue.length) {
-//                                increaseQueue = this.resizeIncreaseQueue();
-//                            }
-//                            increaseQueue[increaseQueueLength++] =
-//                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-//                                            | ((lightLevel & 0xFL) << (6 + 6 + 16))
-//                                            | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
-//                                            | FLAG_RECHECK_LEVEL;
-//                            continue;
-//                        }
-//                        final int emittedLight = blockState.getLightEmission() & emittedMask;
-//                        if (emittedLight != 0) {
-//                            // re-propagate source
-//                            // note: do not set recheck level, or else the propagation will fail
-//                            if (increaseQueueLength >= increaseQueue.length) {
-//                                increaseQueue = this.resizeIncreaseQueue();
-//                            }
-//                            increaseQueue[increaseQueueLength++] =
-//                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-//                                            | ((emittedLight & 0xFL) << (6 + 6 + 16))
-//                                            | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
-//                                            | (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque() ? (FLAG_WRITE_LEVEL | FLAG_HAS_SIDED_TRANSPARENT_BLOCKS) : FLAG_WRITE_LEVEL);
-//                        }
-//
-//                        currentNibble.set(localIndex, 0);
-//                        this.postLightUpdate(offX, offY, offZ);
-//
-//                        if (targetLevel > 0) { // we actually need to propagate 0 just in case we find a neighbour...
-//                            if (queueLength >= queue.length) {
-//                                queue = this.resizeDecreaseQueue();
-//                            }
-//                            queue[queueLength++] =
-//                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-//                                            | ((targetLevel & 0xFL) << (6 + 6 + 16))
-//                                            | ((propagate.everythingButTheOppositeDirection) << (6 + 6 + 16 + 4));
-//                            continue;
-//                        }
-//                        continue;
-//                    } else {
-                        this.mutablePos1.set(offX, offY, offZ);
-                        long flags = 0;
-                        if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
-                            final VoxelShape cullingFace = blockState.getFaceOcclusionShape(propagate.getOpposite().nms);
-
-                            if (Shapes.faceShapeOccludes(fromShape, cullingFace)) {
-                                continue;
-                            }
-                            flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
-                        }
-
-                        final int opacity = blockState.getLightDampening();
-                        final int targetLevel = Math.max(0, propagatedLightLevel - Math.max(1, opacity));
-                        if (lightLevel > targetLevel) {
-                            // it looks like another source propagated here, so re-propagate it
-                            if (increaseQueueLength >= increaseQueue.length) {
-                                increaseQueue = this.resizeIncreaseQueue();
-                            }
-                            increaseQueue[increaseQueueLength++] =
-                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-                                            | ((lightLevel & 0xFL) << (6 + 6 + 16))
-                                            | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
-                                            | (FLAG_RECHECK_LEVEL | flags);
-                            continue;
-                        }
-                        final int emittedLight = blockState.getLightEmission() & emittedMask;
-                        if (emittedLight != 0) {
-                            // re-propagate source
-                            // note: do not set recheck level, or else the propagation will fail
-                            if (increaseQueueLength >= increaseQueue.length) {
-                                increaseQueue = this.resizeIncreaseQueue();
-                            }
-                            increaseQueue[increaseQueueLength++] =
-                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-                                            | ((emittedLight & 0xFL) << (6 + 6 + 16))
-                                            | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
-                                            | (flags | FLAG_WRITE_LEVEL);
-                        }
-
-                        currentNibble.set(localIndex, 0);
-                        this.postLightUpdate(offX, offY, offZ);
-
-                        if (targetLevel > 0) { // we actually need to propagate 0 just in case we find a neighbour...
-                            if (queueLength >= queue.length) {
-                                queue = this.resizeDecreaseQueue();
-                            }
-                            queue[queueLength++] =
-                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-                                            | ((targetLevel & 0xFL) << (6 + 6 + 16))
-                                            | ((propagate.everythingButTheOppositeDirection) << (6 + 6 + 16 + 4))
-                                            | flags;
-                        }
-                        continue;
-//                    }
                 }
             }
         }
