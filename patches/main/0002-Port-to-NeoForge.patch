@@ -5,7 +5,7 @@ Subject: [PATCH] Port to NeoForge
 
 
 diff --git a/build.gradle b/build.gradle
-index c680a91..36b3307 100644
+index 6ddc5fe..75e11ea 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -1,5 +1,5 @@
@@ -78,25 +78,22 @@ index c680a91..36b3307 100644
      def envType = System.getenv("OVERRIDE_RELEASE_TYPE")
      type = envType != null ? me.modmuss50.mpp.ReleaseType.valueOf(envType) : me.modmuss50.mpp.ReleaseType.ALPHA
 diff --git a/gradle.properties b/gradle.properties
-index d5d992c..1ba3979 100644
+index 7213c5c..a437286 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -2,11 +2,11 @@
- org.gradle.jvmargs=-Xmx2G
+@@ -3,10 +3,10 @@ org.gradle.jvmargs=-Xmx2G
  # Fabric Properties
  # check these on https://modmuss50.me/fabric.html
--minecraft_version=26.3-rc-2
+ minecraft_version=26.3
 -loader_version=0.19.5
-+minecraft_version=26.3
-+forge_version=26.2.0.200-pr-3403-port-26.3
++forge_version=26.3.0.119
  # Mod Properties
  mod_version=0.3.0-alpha.0
  maven_group=ca.spottedleaf.starlight
 -archives_base_name=ScalableLux-fabric
 +archives_base_name=ScalableLux-neoforge
  
--curseforge_minecraft_versions=26.2
-+curseforge_minecraft_versions=26.3
+ curseforge_minecraft_versions=26.3
 diff --git a/settings.gradle b/settings.gradle
 index 72ebf6e..344d01a 100644
 --- a/settings.gradle
@@ -273,7 +270,7 @@ index 8ea57dc..1df09c6 100644
              if (emittedLight <= this.getLightLevel(pos.getX(), pos.getY(), pos.getZ())) {
                  // some other source is brighter
 diff --git a/src/main/java/ca/spottedleaf/starlight/common/light/StarLightEngine.java b/src/main/java/ca/spottedleaf/starlight/common/light/StarLightEngine.java
-index 3bfaceb..4cdd2f1 100644
+index 3989c13..3f3155c 100644
 --- a/src/main/java/ca/spottedleaf/starlight/common/light/StarLightEngine.java
 +++ b/src/main/java/ca/spottedleaf/starlight/common/light/StarLightEngine.java
 @@ -112,6 +112,7 @@ public abstract class StarLightEngine {
@@ -293,34 +290,7 @@ index 3bfaceb..4cdd2f1 100644
      protected abstract void checkBlock(final LightChunkGetter lightAccess, final int worldX, final int worldY, final int worldZ);
  
      // if ret > expect, then the real value is at least ret (early returns if ret > expect, rather than calculating actual)
-@@ -1367,7 +1370,7 @@ public abstract class StarLightEngine {
- //                                            | FLAG_RECHECK_LEVEL;
- //                            continue;
- //                        }
--//                        final int emittedLight = blockState.getLightEmission() & emittedMask;
-+//                        final int emittedLight = blockState.getLightEmission() & emittedMask; // opacity cached
- //                        if (emittedLight != 0) {
- //                            // re-propagate source
- //                            // note: do not set recheck level, or else the propagation will fail
-@@ -1421,7 +1424,7 @@ public abstract class StarLightEngine {
-                                             | (FLAG_RECHECK_LEVEL | flags);
-                             continue;
-                         }
--                        final int emittedLight = blockState.getLightEmission() & emittedMask;
-+                        final int emittedLight = blockState.getLightEmission(world, this.mutablePos1) & emittedMask;
-                         if (emittedLight != 0) {
-                             // re-propagate source
-                             // note: do not set recheck level, or else the propagation will fail
-@@ -1496,7 +1499,7 @@ public abstract class StarLightEngine {
- //                                            | FLAG_RECHECK_LEVEL;
- //                            continue;
- //                        }
--//                        final int emittedLight = blockState.getLightEmission() & emittedMask;
-+//                        final int emittedLight = blockState.getLightEmission() & emittedMask; // opacity cached
- //                        if (emittedLight != 0) {
- //                            // re-propagate source
- //                            // note: do not set recheck level, or else the propagation will fail
-@@ -1550,7 +1553,7 @@ public abstract class StarLightEngine {
+@@ -1339,7 +1342,7 @@ public abstract class StarLightEngine {
                                              | (FLAG_RECHECK_LEVEL | flags);
                              continue;
                          }
