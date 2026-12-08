@@ -1,17 +1,17 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: ishland <ishlandmc@yeah.net>
-Date: Tue, 31 Dec 2024 15:55:23 +0800
+From: ishland <30385023+ishland@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 01:56:56 +0800
 Subject: [PATCH] Port to NeoForge
 
 
 diff --git a/build.gradle b/build.gradle
-index 6ddc5fe..75e11ea 100644
+index 2b9a16b..3c87371 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -1,5 +1,5 @@
  plugins {
--    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
-+    id 'org.relativitymc.neo-loom' version '1.17-SNAPSHOT'
+-    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
++    id 'org.relativitymc.neo-loom' version '1.19-SNAPSHOT'
      id 'maven-publish'
      id 'com.gradleup.shadow' version '9.4.0'
      id 'me.modmuss50.mod-publish-plugin' version "2.1.1"
@@ -78,22 +78,22 @@ index 6ddc5fe..75e11ea 100644
      def envType = System.getenv("OVERRIDE_RELEASE_TYPE")
      type = envType != null ? me.modmuss50.mpp.ReleaseType.valueOf(envType) : me.modmuss50.mpp.ReleaseType.ALPHA
 diff --git a/gradle.properties b/gradle.properties
-index 7213c5c..a437286 100644
+index 692d1f0..fbd64fc 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -3,10 +3,10 @@ org.gradle.jvmargs=-Xmx2G
  # Fabric Properties
  # check these on https://modmuss50.me/fabric.html
- minecraft_version=26.3
--loader_version=0.19.5
-+forge_version=26.3.0.119
+ minecraft_version=26.4
+-loader_version=0.20.1
++forge_version=26.4.0.0-beta
  # Mod Properties
  mod_version=0.3.0-alpha.0
  maven_group=ca.spottedleaf.starlight
 -archives_base_name=ScalableLux-fabric
 +archives_base_name=ScalableLux-neoforge
  
- curseforge_minecraft_versions=26.3
+ curseforge_minecraft_versions=26.4
 diff --git a/settings.gradle b/settings.gradle
 index 72ebf6e..344d01a 100644
 --- a/settings.gradle
